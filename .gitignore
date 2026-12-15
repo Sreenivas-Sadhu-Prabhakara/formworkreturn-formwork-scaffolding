@@ -1,0 +1,21 @@
+# the built binary
+/formworkreturn
+/formworkreturn.exe
+
+# the register — a dealer's customers, sites and money. Never commit it.
+*-data.json
+*-data.json.tmp-*
+*-photos/
+hire-register.csv
+rental-bill.csv
+rental-bill-DRAFT.csv
+
+# scratch space for local runs and the browser check
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

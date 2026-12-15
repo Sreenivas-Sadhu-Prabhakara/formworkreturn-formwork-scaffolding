@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>FormworkReturn · Formwork &amp; Scaffolding Hire Register · Open MSME</title>
+<meta name="description" content="A free, single-binary hire register for formwork and scaffolding rental dealers in India and the Philippines: append-only movements, balances replayed from the ledger, days on rent counted by a convention you set and the bill prints, and shortage penalties computed only from your own agreement's terms.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> FormworkReturn <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction · formwork and scaffolding hire · India and the Philippines</p>
+    <h1>What went out, what came back, what is still on site</h1>
+    <p class="lede">Plywood, props, cuplock and spans go out on a challan and come back in part, come back bent, move to the next site without passing through the yard — or never come back at all, and the loss surfaces at the year-end count when nobody can say which site it went to. This is the register in between: append-only, every balance replayed from the movements, hire billed on a day-counting convention you set and the bill prints, and shortage penalties computed only from the terms of your own agreement.</p>
+    <div class="who">
+      <span class="pill">Formwork &amp; scaffolding rental dealers, contractors</span>
+      <span class="pill reg">Your own hire terms · no tax rate and no SAC shipped</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>The problem</h2>
+    <p>A formwork yard's stock does not go missing all at once. It goes missing twenty props at a time, over eight months, across four sites, through three partial returns and one transfer nobody wrote down. The dealer finds out in April, counting pallets, and by then the only honest answer to "where did they go" is a shrug.</p>
+    <p>Two numbers are at the heart of it, and both are arithmetic a diary cannot do. <strong>How many are still out, per item per site</strong> — which has to be derived from the movements, because a running total somebody edits is a running total that stops being true. And <strong>how many days of hire that is</strong> — which depends entirely on a convention that is usually unwritten, and which is exactly what the dealer and the contractor end up arguing about.</p>
+
+    <h2>What it does</h2>
+
+    <p><strong>An append-only movement ledger.</strong> Issues, returns, transfers and corrections. There is <em>no edit path and no delete path anywhere in this tool</em> — not in the domain, not in the API, not in the interface. A mistake is corrected by a new entry that names and supersedes the old one, and both stay in the file with the reason beside them. The register also keeps two dates apart and labels them: the <em>date you assert it happened</em>, which is the date on the challan and what the hire counts from, and the <em>time this tool was told</em>, which it sets itself. Where they differ the gap is shown, because a return recorded a fortnight late is a fortnight of hire somebody has to account for.</p>
+
+    <p><strong>Every balance is derived.</strong> Nothing outstanding is stored. Each time you look, the whole ledger is replayed in date order and returns are matched against the oldest open issue first. The data file holds movements and your catalogue and <strong>no balance of any kind</strong> — no outstanding figure, no running total — so there is nothing in it that can drift out of step with the ledger. Ask about an earlier date and you get the register as it stood then, not today's numbers under an earlier heading.</p>
+
+    <p><strong>The quantities reconcile at all times</strong>, per item per site:</p>
+    <pre>issued + transferred in  =  returned + damaged + transferred out + outstanding</pre>
+    <p>A return bigger than what is out is <strong>refused</strong>, naming both numbers. So is a transfer of material that is not there, and a correction that would take a past balance below nought — because the whole ledger is replayed with the candidate entry in it <em>before</em> the entry is kept, so a register that does not reconcile never reaches the disk. If one somehow did — a hand-edited file — the tool refuses to open it and says why, rather than showing balances that do not add up.</p>
+
+    <p><strong>Hire billed for any window</strong>, per site or across the yard, with every line carrying its own derivation: the first and last charged day, the raw span the hire actually ran, what the minimum hire added, the quantity, the rate, the divisor and the arithmetic in words. A contractor can check a line without trusting the software.</p>
+
+    <p><strong>Shortage and damage penalties from your own terms</strong> — see below.</p>
+
+    <p><strong>Photographs at issue.</strong> The condition of the material as it left the yard is the evidence behind any later damage claim, so the tool keeps them: plain image files in a folder beside the data file, owner-only, named with random hex so that no item, site, contractor or date appears in a filename. They are never uploaded anywhere.</p>
+
+    <h2>Day counting — the number both parties actually argue about</h2>
+    <p>Every rental dispute is a dispute about the number of days. This tool does not bury the convention in its arithmetic: you set it, it is stored with the register, it is printed on every bill, and the boundaries are tested.</p>
+
+    <table class="breakdown">
+      <thead><tr><th>Question</th><th>Parameter</th><th>Shipped default</th></tr></thead>
+      <tbody>
+        <tr><td>Is the day material leaves the yard a charged day?</td><td><code>chargeIssueDay</code></td><td><strong>yes</strong></td></tr>
+        <tr><td>Is the day it comes back a charged day?</td><td><code>chargeReturnDay</code></td><td><strong>no</strong></td></tr>
+        <tr><td>Does a part day count as a full day?</td><td><code>minimumDays</code></td><td><strong>1</strong> — so it does. Set it to 7 for a one-week minimum hire.</td></tr>
+        <tr><td>What does a rate quoted <em>per month</em> mean?</td><td><code>monthBasis</code></td><td><strong>30-day</strong>, or <strong>calendar</strong></td></tr>
+        <tr><td>Which units came back, when only some did?</td><td>fixed: <strong>FIFO</strong></td><td>a return clears the oldest open issue first</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>There is no industry-wide answer to any of these, and this tool does not pretend there is.</strong> The defaults are the commonest hire convention we could describe plainly. Whatever you set them to is what the bill says, in a sentence, on the face of it.</p>
+
+    <h3>The boundaries, under the shipped defaults</h3>
+    <table class="breakdown">
+      <thead><tr><th>Hire</th><th class="num">Charged days</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Out on the 2nd, back on the 3rd</td><td class="num">1</td><td>the issue day is charged, the return day is not</td></tr>
+        <tr><td>Out and back on the same date</td><td class="num">1</td><td>nought days of its own, lifted by the minimum hire</td></tr>
+        <tr><td>Out 1 March, back 11 March</td><td class="num">10</td><td></td></tr>
+        <tr><td>Out 25 January, back 5 February</td><td class="num">11</td><td>over a month end</td></tr>
+        <tr><td>Out 28 February 2028, back 1 March 2028</td><td class="num">2</td><td>the leap day is a day</td></tr>
+        <tr><td>Out 28 February 2027, back 1 March 2027</td><td class="num">1</td><td>there is no leap day that year</td></tr>
+        <tr><td>Out 1 February 2028, back 1 March 2028</td><td class="num">29</td><td>a whole leap February</td></tr>
+        <tr><td>Still out, asked about on the day of issue</td><td class="num">1</td><td>the material is out today, so today is charged</td></tr>
+      </tbody>
+    </table>
+
+    <h3>The two month bases disagree, and that is the point</h3>
+    <p>A whole <strong>leap February</strong> on the calendar basis is one whole monthly rate. On the 30-day basis it is 29/30 of it. Neither is wrong; they are different agreements, and a tool that quietly picked one would be deciding the bill for you.</p>
+    <p>On the calendar basis, a month from 31 January runs to the end of February — and with the return day uncharged, <em>out on 31 January and back on 28 February is exactly one month</em>, which is the answer both parties expect. A remainder beyond the whole months is pro-rated over the length of <em>its own</em> month: 29 days in a leap February, 31 in March.</p>
+
+    <h3>A transfer day is charged once, at the destination</h3>
+    <p>The spell at the origin ends the day <em>before</em> the transfer, whatever the issue-day and return-day settings are, so moving props from one site to the next never charges a day twice and never loses one. The lots keep their original issue date and their original rate: a transfer moves material, it does not restart the hire. The board shows both numbers for a transferred lot — days out since the original issue, and days charged at the site it is now on — and says which is which.</p>
+
+    <h3>Billing month by month adds up to billing it once</h3>
+    <p>The minimum hire is applied in the window that contains the <em>end</em> of the spell, and nowhere else, because the length of a spell is only known once it has ended. So a hire billed in three monthly instalments comes to exactly the same money as the same hire billed once at the end. There is a test for that, because it is the kind of thing that is obviously true and quietly wrong.</p>
+
+    <h2>Penalties are commercial terms, not statute</h2>
+    <p>A shortage charge is <strong>a term of the dealer's own hire agreement</strong>. It is not a statutory rate, there is no published table of it, and nothing in this repository asserts one.</p>
+    <p>Each item carries the dealer's shortage rate and damage rate <em>with the clause of their own agreement each comes from</em> — and a rate typed without a clause is refused at the form, because every penalty this tool computes prints its basis: the rate, the quantity short or damaged, and the term it came from. Those terms are frozen onto each issue at the moment of issue, so a rate revised in August never reprices material that went out in March.</p>
+    <p>Where <strong>no term has been recorded</strong>, the tool does not invent one and does not quietly omit the shortage either. The line reads <strong>NOT PRICED</strong>, it carries the quantity short, the amount is <em>not</em> in the total, and the bill is stamped DRAFT with the reason on its face. A shortage with no agreed term is still a shortage — it is a conversation, not a number the software is free to make up.</p>
+    <div class="note">
+      <p><strong>Nothing here establishes that any term is enforceable.</strong> The tool computes what the agreed terms say. Whether a shortage charge can be recovered is a question for the agreement, and for whoever reads it.</p>
+    </div>
+
+    <h2>GST on a rental service, and VAT</h2>
+    <p>The hire of formwork and scaffolding without an operator is a supply of <strong>services</strong>, and in India a services line on an invoice carries a Service Accounting Code. Which code, at what rate, is a question for the current notifications and for the dealer's own accountant: the classification of leasing and rental services has been reorganised and the rate has moved. <strong>A wrong SAC on a rental invoice is a real filing problem, not a cosmetic one.</strong> The Philippine VAT rate, and the registration threshold below which a business is not VAT-registered at all, are the same kind of question.</p>
+    <p>So this tool ships <strong>an empty, unconfirmed tax profile</strong> — no code, no rate — and the blocking is structural, not advisory:</p>
+    <ul>
+      <li>Until the dealer enters the code, the rate <em>and</em> a note of where they checked them, and ticks the confirmation themselves, <strong>every bill is stamped DRAFT</strong>.</li>
+      <li>The reasons are listed on the face of the bill, not buried in a README.</li>
+      <li>The CSV downloads with <code>DRAFT</code> in its filename.</li>
+      <li>The tool does not check the figures and cannot. It records that <em>the dealer</em> did, and prints the source they gave on every bill.</li>
+    </ul>
+    <p>The rate is held in hundredths of a percent as an integer, and the interface prints the percentage back, so <code>18</code> typed where <code>1800</code> belongs shows as <strong>0.18%</strong> on the screen before it ever reaches a bill.</p>
+
+    <h2>Money and quantities</h2>
+    <p>Every amount is an integer count of <strong>minor units</strong> — paise in India, centavos in the Philippines. There is no binary float anywhere in the money path, the unit is explicit in the data model and in the interface, and amounts are parsed from what a person types without a float in between, so <code>12.345</code> a day is refused as a typo rather than truncated.</p>
+    <p>Each line is one exact whole-number numerator over one exact whole-number denominator — quantity × rate × days, over the days in the rate's unit — rounded <strong>once, at the end of the line, half up away from zero</strong>. Rounding each day of a month separately and adding the results is how twelve monthly bills stop matching a year, and the tool never does it.</p>
+    <p>Quantities are integers and days are integers. Neither is ever a fraction.</p>
+
+    <h2>Damaged material never re-enters serviceable stock</h2>
+    <p>A return is split between serviceable and damaged. Both clear the outstanding balance — the material is back — but damaged material leaves the serviceable fleet and <strong>nothing in this tool puts it back</strong>. A repaired prop re-enters by the dealer raising the owned quantity, which is a decision with a person behind it.</p>
+    <p>Where the dealer has recorded how many they own, the yard figure is <code>owned − out − damaged</code>. Where they have not, the tool reports <strong>"unknown"</strong> rather than a confident nought. Where more is out than is owned, it says so rather than clamping to zero: that means the owned figure or the ledger is wrong, and either way somebody needs to know.</p>
+
+    <h2>A failure never looks like a success</h2>
+    <p>The most dangerous bug in a register like this is an empty list that reads as "all clear". So:</p>
+    <ul>
+      <li>Material issued with no return recorded reads as <strong>outstanding</strong>, at every as-of date, for ever. It is never reported as returned and it never quietly disappears.</li>
+      <li>An empty board <strong>says which kind of empty it is</strong>: <em>nothing has been issued yet, so this is not a finding that everything is back</em>, or <em>every issue on the register has a return against it, and that is only as right as what was entered</em>.</li>
+      <li>A bill for a window with nothing in it says so, and says it is not a finding that nothing was on hire.</li>
+      <li>An entry against an item or a site that is not in the catalogue is refused loudly — a dropdown's placeholder label can never become a stored code.</li>
+      <li>A register that will not replay stops the interface and names the entry that broke it, instead of drawing a board of plausible wrong numbers.</li>
+    </ul>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o formworkreturn .
+./formworkreturn
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./formworkreturn -addr 127.0.0.1:8137 -data ~/hire-register.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Catalogue</strong>: your items, with the hire rate and — if your agreement has them — the shortage and damage terms with their clauses. Then your sites. Then record what goes out.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>Two paths, both printed when the tool starts and both shown in the interface.</p>
+    <p><strong>The register</strong> — one JSON file at the path given by <code>-data</code>, holding your catalogue, your terms, your sites and every movement. Written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had.</p>
+    <p><strong>The photographs</strong> — plain image files in <code>&lt;data-file&gt;-photos/</code>, a directory created owner-only, each file owner-only, each named with random hex and nothing else, so no item, site, contractor or date appears in a filename, a log line or a directory listing.</p>
+    <p><strong>Who can read them: your own account on this machine, anyone with administrator access to it, and anyone who can read a backup of it.</strong> That is the whole list, and it is your responsibility — the tool cannot make a shared machine private. There is no password on either path, because a password on a file your own account can read is theatre. Back both up by copying those two paths.</p>
+    <p>Nothing else leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script and no external font. The photographs are served back only to the local interface, by this process, from the loopback address.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Append-only, with real corrections</h3>
+        <p>No edit, no delete, anywhere. A mistake becomes a new entry that supersedes the old one, with the reason beside it, and both stay in the file. A correction that would break the arithmetic is refused.</p>
+      </div>
+      <div class="feat">
+        <h3>Balances replayed, never stored</h3>
+        <p>The data file holds movements and no balance of any kind. Every figure is derived by walking the ledger, so nothing in the file can drift out of step with it.</p>
+      </div>
+      <div class="feat">
+        <h3>FIFO return matching</h3>
+        <p>A partial return clears the oldest open issue first, which is what decides how many days each lot is charged. Named in the data model and printed on the bill, not left implicit.</p>
+      </div>
+      <div class="feat">
+        <h3>A day-counting convention you set</h3>
+        <p>Issue day, return day, minimum hire, and what a month means. Four parameters, one sentence of English on every bill, and a test on every boundary including the leap day.</p>
+      </div>
+      <div class="feat">
+        <h3>Transfers between sites</h3>
+        <p>Material moves without coming through the yard, keeping its original issue date and rate. The transfer day is charged once, at the destination.</p>
+      </div>
+      <div class="feat">
+        <h3>Penalties with their basis attached</h3>
+        <p>Rate, quantity, and the clause of your own agreement, on every line. No rate shipped, none suggested, and an unpriced shortage reported rather than omitted.</p>
+      </div>
+      <div class="feat">
+        <h3>DRAFT until you confirm the tax</h3>
+        <p>No SAC, no rate, no guess. The stamp, the blocked state and the filename all say draft until the dealer confirms the figures against the current rules themselves.</p>
+      </div>
+      <div class="feat">
+        <h3>A day-counting sandbox</h3>
+        <p>Price one hypothetical hire against your own convention before you quote it — same day in and out, over a month end, over a leap day — with the derivation shown line by line.</p>
+      </div>
+      <div class="feat">
+        <h3>Photographs at issue, kept local</h3>
+        <p>The evidence behind a later damage claim, stored as owner-only files with opaque names, served only to the local interface, and never uploaded anywhere.</p>
+      </div>
+    </div>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p><strong>This tool implements commercial terms, not statute.</strong> It asserts no tax rate, no SAC or VAT classification code, no shortage rate and no damage rate. Every one of those is yours to enter from your own agreement or from the current rules, and the tool computes what you entered.</p>
+      <p>It is <strong>not an accounting system</strong>: it computes a bill for a window you choose and does not record which bills you have issued, so check your own sales register before billing the same window twice. It is not legal or tax advice, it is not a filing service, it submits nothing on your behalf, and it is connected to no government or bank system.</p>
+      <p>It knows only what you typed in. A movement you did not record cannot appear, and a date typed wrongly stays wrong. <strong>The quantities reconcile against each other; they do not reconcile against reality</strong>, and only a physical count does that. It tracks quantities, not serial numbers: it will tell you 34 props are outstanding at a site, and it cannot tell you which 34.</p>
+      <p>One register, one currency, one machine. There is no conversion between the two currencies and no sync of any kind — two people editing two copies will have two registers.</p>
+      <p>The CSV exports are this tool's own working layouts. Neither is a prescribed form and neither follows any published specification; check anything you file against the form you are filing it on.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

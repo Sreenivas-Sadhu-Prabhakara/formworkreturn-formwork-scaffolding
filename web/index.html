@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>FormworkReturn · Formwork &amp; Scaffolding Hire Register · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> FormworkReturn <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction · formwork and scaffolding hire · India and the Philippines</p>
+    <h1>What went out, what came back, what is still on site</h1>
+    <p class="lede">Plywood, props, cuplock and spans go out to sites and come back in part, come back damaged, move between sites, or never come back at all — and the loss surfaces at the year-end count, long after anybody can say which site it went to. This is the register in between: append-only, every balance replayed from the movements, and hire billed on a day-counting convention you set and the bill prints.</p>
+    <div class="who">
+      <span class="pill">Formwork and scaffolding rental dealers, contractors</span>
+      <span class="pill reg">Your own hire terms · tax code and rate are yours to enter</span>
+      <span class="pill">Runs on your machine. Nothing is sent anywhere.</span>
+    </div>
+  </section>
+
+  <p class="trouble" id="trouble" role="alert" hidden></p>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="site">Site <span class="hint">leave on every site for the whole yard</span></label>
+      <select id="site"></select>
+    </div>
+    <div class="field">
+      <label for="asof">Read the register as of <span class="hint">leave at today, or look back</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="out" aria-pressed="true">Out now</button>
+    <button type="button" data-tab="record" aria-pressed="false">Record a movement</button>
+    <button type="button" data-tab="register" aria-pressed="false">The register</button>
+    <button type="button" data-tab="bill" aria-pressed="false">Bill a site</button>
+    <button type="button" data-tab="days" aria-pressed="false">Day counting</button>
+    <button type="button" data-tab="catalogue" aria-pressed="false">Catalogue</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Terms &amp; tax</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── out now ───────── -->
+  <section class="card panel" id="panel-out">
+    <h2>Material with no return recorded</h2>
+    <p class="convline" id="conv-line"></p>
+    <div class="counts" id="out-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="out-table">
+        <thead>
+          <tr>
+            <th>Item</th><th>Site</th><th class="num">Qty</th><th>Out since</th>
+            <th class="num">Days out</th><th class="num">Days charged</th>
+            <th class="num">Hire so far</th><th>Shortage term</th><th>Challan</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="out-empty" hidden></p>
+    <p class="note">Longest out first. <strong>Days out</strong> is plain calendar days since the issue. <strong>Days charged</strong> is what your own day-counting convention makes of them — the two are different numbers and the bill uses the second. A lot that moved between sites keeps its original issue date — a transfer moves material, it does not restart the hire — but it is charged <em>at the site it is now on</em> only from the day it arrived, which is why those two day counts differ on a transferred row.</p>
+
+    <h3 class="sub">The fleet</h3>
+    <div class="tablewrap">
+      <table class="breakdown" id="stock-table">
+        <thead>
+          <tr><th>Item</th><th class="num">Owned</th><th class="num">Out</th><th class="num">Damaged</th><th class="num">Serviceable in the yard</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="stock-note"></p>
+  </section>
+
+  <!-- ───────── record ───────── -->
+  <section class="card panel" id="panel-record" hidden>
+    <h2>Record a movement</h2>
+    <p class="note">The register is <strong>append-only</strong>. There is no edit and no delete anywhere in this tool: a mistake is corrected by a new entry that names and supersedes the old one, and both stay in the file with the reason beside them. Balances are never stored — they are replayed from these entries every time you look.</p>
+
+    <div class="row3">
+      <div class="field">
+        <label for="m-kind">What happened</label>
+        <select id="m-kind">
+          <option value="issue">Issue — material left the yard for a site</option>
+          <option value="return">Return — material came back</option>
+          <option value="transfer">Transfer — material moved site to site</option>
+          <option value="cancel">Cancel an entry — it was entered in error</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="m-date">The date it happened <span class="hint">the date on the challan</span></label>
+        <div class="inp"><input type="date" id="m-date"></div>
+      </div>
+      <div class="field">
+        <label for="m-challan">Challan or gate pass <span class="hint">your own number</span></label>
+        <div class="inp"><input type="text" id="m-challan" autocomplete="off" placeholder="CH/2026/418"></div>
+      </div>
+    </div>
+
+    <div class="row3" id="m-what">
+      <div class="field">
+        <label for="m-item">Item</label>
+        <select id="m-item"></select>
+      </div>
+      <div class="field">
+        <label for="m-site" id="m-site-label">Site</label>
+        <select id="m-site"></select>
+      </div>
+      <div class="field" id="m-tosite-field" hidden>
+        <label for="m-tosite">Moving to</label>
+        <select id="m-tosite"></select>
+      </div>
+    </div>
+
+    <div class="row3" id="m-qtys">
+      <div class="field">
+        <label for="m-qty" id="m-qty-label">Quantity</label>
+        <div class="inp"><input type="number" id="m-qty" min="0" step="1" value="0"></div>
+      </div>
+      <div class="field" id="m-damaged-field" hidden>
+        <label for="m-damaged">Of which came back damaged <span class="hint">never re-enters serviceable stock</span></label>
+        <div class="inp"><input type="number" id="m-damaged" min="0" step="1" value="0"></div>
+      </div>
+      <div class="field" id="m-rate-field">
+        <label for="m-rate">Hire rate for this issue <span class="hint">blank takes the catalogue rate</span></label>
+        <div class="inp has-pre"><span class="pre" id="m-rate-symbol">₹</span><input type="text" id="m-rate" autocomplete="off" inputmode="decimal" placeholder="2.50"></div>
+      </div>
+    </div>
+
+    <div class="row2" id="m-rateunit-row">
+      <div class="field">
+        <label for="m-rateunit">Per</label>
+        <select id="m-rateunit">
+          <option value="">— the catalogue's own unit —</option>
+          <option value="day">day</option>
+          <option value="week">week (7 days)</option>
+          <option value="month">month</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="m-note">Note</label>
+        <div class="inp"><input type="text" id="m-note" autocomplete="off" placeholder="loaded on the Tata 407, received by the site engineer"></div>
+      </div>
+    </div>
+
+    <div class="row2" id="m-correction">
+      <div class="field">
+        <label for="m-supersedes">Correcting an earlier entry <span class="hint">the entry this one replaces</span></label>
+        <select id="m-supersedes"></select>
+      </div>
+      <div class="field">
+        <label for="m-reason">Why <span class="hint">required for a correction; printed beside both entries</span></label>
+        <div class="inp"><input type="text" id="m-reason" autocomplete="off" placeholder="the challan says 10, the entry said 100"></div>
+      </div>
+    </div>
+
+    <div class="photos" id="m-photos-block">
+      <h3 class="sub">Photographs at issue</h3>
+      <p class="hint">The condition of the material as it leaves the yard is the evidence behind any later damage claim. Photographs are saved as plain files in a folder on this machine, named with random hex so nothing about a customer appears in a filename. <strong>They are never uploaded anywhere.</strong> Anyone who can read your home folder can read them — the folder is <code id="photo-dir"></code>.</p>
+      <div class="btnrow">
+        <label class="btn ghost" for="m-photo-file">Add a photograph<input type="file" id="m-photo-file" accept="image/png,image/jpeg,image/webp" multiple hidden></label>
+        <span class="hint" id="m-photo-count"></span>
+      </div>
+      <div class="thumbs" id="m-thumbs"></div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="m-save">Append this entry</button>
+      <button class="btn ghost" type="button" id="m-clear">Clear the form</button>
+    </div>
+    <p class="note" id="m-help"></p>
+  </section>
+
+  <!-- ───────── register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>The register, as entered</h2>
+    <div class="tablewrap">
+      <table class="breakdown ledger" id="ledger-table">
+        <thead>
+          <tr>
+            <th>Entry</th><th>What</th><th>Happened on</th><th>Recorded</th>
+            <th>Item</th><th>Site</th><th class="num">Qty</th><th class="num">Damaged</th>
+            <th>Challan</th><th>Photos</th><th>Correction</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="ledger-empty" hidden>Nothing has been recorded yet.</p>
+    <p class="note"><strong>Happened on</strong> is the date you asserted — the date on the challan. <strong>Recorded</strong> is when this tool was told, which it sets itself. Where the two differ the gap is shown, because a return recorded a fortnight late is a fortnight of hire somebody has to account for. A struck-through row has been superseded by a later entry and is not counted in any balance; it stays in the file for ever.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="ledger-csv" href="api/ledger.csv" download>Download the register as CSV</a>
+    </div>
+  </section>
+
+  <!-- ───────── bill ───────── -->
+  <section class="card panel" id="panel-bill" hidden>
+    <h2>Bill a site for a window</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="b-from">From</label>
+        <div class="inp"><input type="date" id="b-from"></div>
+      </div>
+      <div class="field">
+        <label for="b-to">To <span class="hint">cannot run past the as-of date above</span></label>
+        <div class="inp"><input type="date" id="b-to"></div>
+      </div>
+      <div class="field">
+        <label for="b-claim">Material still out</label>
+        <select id="b-claim">
+          <option value="false">Report it as still out — hire goes on accruing</option>
+          <option value="true">Claim the shortage under my own agreement</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="b-run">Work out the bill</button>
+      <a class="btn ghost" id="b-csv" href="api/bill.csv" download>Download it as CSV</a>
+    </div>
+    <div id="bill-out"></div>
+  </section>
+
+  <!-- ───────── day counting ───────── -->
+  <section class="card panel" id="panel-days" hidden>
+    <h2>Day counting — the number both parties argue about</h2>
+    <p class="note">Every rental dispute is a dispute about the number of days. This tool does not bury the convention in its arithmetic: you set it here, it is stored with the register, it is printed on every bill, and the boundaries are tested. There is no industry-wide answer to any of these questions and this tool does not pretend there is — the defaults below are the commonest hire convention we could describe plainly, and they are yours to change.</p>
+
+    <div class="row2">
+      <div class="field">
+        <label for="c-issueday">The day material leaves the yard</label>
+        <select id="c-issueday">
+          <option value="true">is a charged day</option>
+          <option value="false">is not charged</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="c-returnday">The day material comes back</label>
+        <select id="c-returnday">
+          <option value="true">is a charged day</option>
+          <option value="false">is not charged</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="c-minimum">Minimum hire, in days <span class="hint">1 means a part day counts as a full day</span></label>
+        <div class="inp"><input type="number" id="c-minimum" min="0" max="365" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="c-monthbasis">A rate quoted per month means</label>
+        <select id="c-monthbasis">
+          <option value="30-day">30 days, whatever month the hire falls in</option>
+          <option value="calendar">a calendar month, the remainder pro-rated over the length of its own month</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="c-save">Save the convention</button>
+    </div>
+    <p class="result-primary" id="c-sentence"></p>
+
+    <h3 class="sub">Try a hire against your convention</h3>
+    <p class="hint">Nothing here touches the register. It prices one hypothetical hire so you can see exactly what your own convention does to a span before you quote it — same day in and out, a hire over a month end, a hire over a leap day.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="d-issued">Issued on</label>
+        <div class="inp"><input type="date" id="d-issued"></div>
+      </div>
+      <div class="field">
+        <label for="d-returned">Returned on <span class="hint">leave blank for still out</span></label>
+        <div class="inp"><input type="date" id="d-returned"></div>
+      </div>
+      <div class="field">
+        <label for="d-qty">Quantity</label>
+        <div class="inp"><input type="number" id="d-qty" min="1" step="1" value="1"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="d-rate">Rate</label>
+        <div class="inp has-pre"><span class="pre" id="d-rate-symbol">₹</span><input type="text" id="d-rate" autocomplete="off" inputmode="decimal" value="2.50"></div>
+      </div>
+      <div class="field">
+        <label for="d-rateunit">Per</label>
+        <select id="d-rateunit">
+          <option value="day">day</option>
+          <option value="week">week (7 days)</option>
+          <option value="month">month</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="d-run">Count the days</button>
+    </div>
+    <div id="days-out"></div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" data-boundary="same-day">Same day in and out</button>
+      <button class="btn ghost" type="button" data-boundary="next-day">Out Monday, back Tuesday</button>
+      <button class="btn ghost" type="button" data-boundary="month-end">Over a month end</button>
+      <button class="btn ghost" type="button" data-boundary="leap">Over a leap day</button>
+      <button class="btn ghost" type="button" data-boundary="leap-month">A whole leap February</button>
+    </div>
+  </section>
+
+  <!-- ───────── catalogue ───────── -->
+  <section class="card panel" id="panel-catalogue" hidden>
+    <h2>Items</h2>
+    <p class="note">An item's hire rate and both penalty terms are copied onto every issue <em>at the moment of issue</em>. Changing a rate here never reprices material that already went out: the bill for March is priced at March's rate, for ever.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="i-code">Code</label>
+        <div class="inp"><input type="text" id="i-code" autocomplete="off" placeholder="PROP-3M"></div>
+      </div>
+      <div class="field">
+        <label for="i-name">Name</label>
+        <div class="inp"><input type="text" id="i-name" autocomplete="off" placeholder="Adjustable steel prop, 3 m"></div>
+      </div>
+      <div class="field">
+        <label for="i-unit">Unit</label>
+        <div class="inp"><input type="text" id="i-unit" autocomplete="off" placeholder="no."></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="i-rate">Hire rate</label>
+        <div class="inp has-pre"><span class="pre i-symbol">₹</span><input type="text" id="i-rate" autocomplete="off" inputmode="decimal" placeholder="2.50"></div>
+      </div>
+      <div class="field">
+        <label for="i-rateunit">Per</label>
+        <select id="i-rateunit">
+          <option value="day">day</option>
+          <option value="week">week (7 days)</option>
+          <option value="month">month</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="i-owned">How many you own <span class="hint">blank means not recorded</span></label>
+        <div class="inp"><input type="number" id="i-owned" min="0" step="1" placeholder="500"></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Your own penalty terms for this item</h3>
+    <p class="hint">A shortage rate is <strong>a commercial term of your own hire agreement</strong>, not a statutory charge. This tool ships none and will not suggest one. Every penalty it computes prints the rate, the quantity and the clause it came from; an item with no rate and clause recorded has its shortage <em>reported without a figure</em> rather than priced. Nothing here establishes that any term is enforceable — that is a question for the agreement.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="i-shortrate">Shortage, per unit not returned</label>
+        <div class="inp has-pre"><span class="pre i-symbol">₹</span><input type="text" id="i-shortrate" autocomplete="off" inputmode="decimal" placeholder="1200.00"></div>
+      </div>
+      <div class="field">
+        <label for="i-shortclause">The clause it comes from</label>
+        <div class="inp"><input type="text" id="i-shortclause" autocomplete="off" placeholder="clause 7(b), hire agreement dated 2026-04-01"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="i-damrate">Damage, per unit returned damaged</label>
+        <div class="inp has-pre"><span class="pre i-symbol">₹</span><input type="text" id="i-damrate" autocomplete="off" inputmode="decimal" placeholder="300.00"></div>
+      </div>
+      <div class="field">
+        <label for="i-damclause">The clause it comes from</label>
+        <div class="inp"><input type="text" id="i-damclause" autocomplete="off" placeholder="clause 8(a), hire agreement dated 2026-04-01"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="i-save">Save the item</button>
+      <button class="btn ghost" type="button" id="i-clear">Clear</button>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown" id="items-table">
+        <thead><tr><th>Code</th><th>Name</th><th class="num">Rate</th><th>Shortage term</th><th>Damage term</th><th class="num">Owned</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h2>Sites</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="s-code">Code</label>
+        <div class="inp"><input type="text" id="s-code" autocomplete="off" placeholder="SITE-A"></div>
+      </div>
+      <div class="field">
+        <label for="s-name">Name</label>
+        <div class="inp"><input type="text" id="s-name" autocomplete="off" placeholder="Whitefield tower B"></div>
+      </div>
+      <div class="field">
+        <label for="s-contractor">Who signed for it</label>
+        <div class="inp"><input type="text" id="s-contractor" autocomplete="off" placeholder="Kumar Constructions"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="s-save">Save the site</button>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown" id="sites-table">
+        <thead><tr><th>Code</th><th>Name</th><th>Contractor</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Your details, printed on the bill</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="t-name">Business name</label>
+        <div class="inp"><input type="text" id="t-name" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="t-taxid">GSTIN or TIN <span class="hint">your own, printed on the bill</span></label>
+        <div class="inp"><input type="text" id="t-taxid" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="t-address">Address</label>
+        <div class="inp"><input type="text" id="t-address" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="t-phone">Telephone</label>
+        <div class="inp"><input type="text" id="t-phone" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="t-currency">Money</label>
+        <select id="t-currency"></select>
+      </div>
+    </div>
+
+    <h2>Tax on a rental service</h2>
+    <div class="note warn">
+      <p><strong>This tool asserts no tax rate and no SAC code, and it never will.</strong> The hire of formwork and scaffolding with no operator is a supply of services; in India a services line carries a Service Accounting Code, and which code at what rate is a question for the current notifications and for your own accountant. The classification of leasing and rental services has been reorganised and the rate has moved. A wrong SAC on a rental invoice is a real filing problem, not a cosmetic one. The Philippine VAT rate, and the registration threshold below which a business is not VAT-registered at all, are the same kind of question.</p>
+      <p>So both the code and the rate are yours to type in from your own accountant's advice or the current notification — <strong>check current rules</strong> — and <strong>until you confirm them every bill this tool produces is stamped DRAFT</strong>.</p>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="x-label">What the line is called</label>
+        <div class="inp"><input type="text" id="x-label" autocomplete="off" placeholder="GST"></div>
+      </div>
+      <div class="field">
+        <label for="x-code">SAC or classification code <span class="hint">check current rules</span></label>
+        <div class="inp"><input type="text" id="x-code" autocomplete="off" placeholder="from your accountant"></div>
+      </div>
+      <div class="field">
+        <label for="x-rate">Rate, per cent <span class="hint">check current rules</span></label>
+        <div class="inp has-suf"><input type="text" id="x-rate" autocomplete="off" inputmode="decimal" placeholder="18"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="x-source">Where you checked it <span class="hint">the notification, the circular, the date your accountant confirmed it — printed on the bill</span></label>
+      <div class="inp"><input type="text" id="x-source" autocomplete="off" placeholder="confirmed with our accountant on …, against …"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="x-confirmed"> I have checked the code and the rate against the current rules myself.</label>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="t-save">Save</button>
+    </div>
+    <div id="tax-blockers"></div>
+
+    <h2>Where your data is</h2>
+    <p class="note">The register is one JSON file at <code id="data-file-2"></code>, written with owner-only permissions and written atomically, so an interrupted write cannot corrupt what you already had. The photographs are plain files in <code id="photo-dir-2"></code>, owner-only, named with random hex. <strong>Anyone who can read your account on this machine can read both.</strong> Back them up by copying those two paths. Nothing leaves this machine: the interface is embedded in the binary, the tool binds to the loopback address, and it makes no outbound network call of any kind — no account, no telemetry, no update check, no third-party script or font.</p>
+    <p class="note">The file holds movements and your catalogue, and <strong>no balance of any kind</strong>: nothing outstanding, no running total. Every figure you see is replayed from the movements, so there is nothing in the file that can drift out of step with the ledger.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
